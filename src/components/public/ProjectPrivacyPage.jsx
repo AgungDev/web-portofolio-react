@@ -29,7 +29,17 @@ export default function ProjectPrivacyPage({ slug, version }) {
   const documentHeading = firstSection
     ? extractDocumentHeading(field(firstSection, 'content'))
     : { heading: '', updatedLabel: '', content: '' }
-  const updatedLabel = field(policy, 'updatedLabel') || documentHeading.updatedLabel
+  const sectionUpdatedAt = field(firstSection, 'updatedAt')
+  const formattedSectionUpdatedAt = sectionUpdatedAt && !Number.isNaN(Date.parse(sectionUpdatedAt))
+    ? new Date(sectionUpdatedAt).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+    : ''
+  const updatedLabel = formattedSectionUpdatedAt
+    ? `Terakhir diperbarui: ${formattedSectionUpdatedAt}`
+    : field(policy, 'updatedLabel') || documentHeading.updatedLabel
   const updatedAt = field(policy, 'updatedAt')
   const formattedUpdatedAt = updatedAt && !Number.isNaN(Date.parse(updatedAt))
     ? new Date(updatedAt).toLocaleDateString('id-ID', {

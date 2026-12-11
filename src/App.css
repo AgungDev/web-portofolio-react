@@ -1214,6 +1214,20 @@ main {
   margin-top: 27px;
 }
 
+.contact-details {
+  display: flex;
+  justify-content: center;
+  gap: 12px 21px;
+  flex-wrap: wrap;
+  margin-top: 17px;
+  color: #8a8a8a;
+  font: 9px var(--font-mono);
+}
+
+.contact-details a {
+  color: inherit;
+}
+
 .contact-socials a {
   display: inline-flex;
   align-items: center;

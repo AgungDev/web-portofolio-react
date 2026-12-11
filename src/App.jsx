@@ -66,7 +66,12 @@ function PublicPortfolio() {
         skills={portfolio.skills}
       />
       <ExperienceSection experiences={portfolio.experience} />
-      <ContactSection email={field(profile, 'email')} socials={portfolio.socials} />
+      <ContactSection
+        email={field(profile, 'email')}
+        phone={field(profile, 'phone')}
+        address={field(profile, 'address')}
+        socials={portfolio.socials}
+      />
       <SiteFooter name={name} year={currentYear} />
     </main>
   )

@@ -15,6 +15,8 @@ const resourceConfig = {
       { name: 'Headline', label: 'Headline', type: 'textarea', required: true },
       { name: 'Bio', label: 'Tentang saya', type: 'textarea', required: true },
       { name: 'Location', label: 'Lokasi' },
+      { name: 'Address', label: 'Alamat lengkap' },
+      { name: 'Phone', label: 'Nomor telepon', type: 'tel' },
       { name: 'Avatar', label: 'Foto profil (URL)' },
       { name: 'Email', label: 'Email', type: 'email' },
       { name: 'GitHub', label: 'GitHub URL', type: 'url' },
@@ -123,6 +125,13 @@ const resourceConfig = {
 }
 
 const resourcesWithSkills = new Set(['projects', 'experiences', 'education', 'certificates', 'achievements'])
+
+function formatPrivacyUpdatedAt(value) {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+}
 
 function readFormValue(item, fieldConfig) {
   const value = field(item, fieldConfig.name, fieldConfig.defaultValue ?? (fieldConfig.type === 'checkbox' ? false : ''))
@@ -329,6 +338,7 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
             ID: field(section, 'id'),
             Title: field(section, 'title'),
             Content: field(section, 'content'),
+            UpdatedAt: field(section, 'updatedAt') || null,
           })),
         })
         setPrivacyPolicyLoading(false)
@@ -553,7 +563,7 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
                         <div className="admin-privacy-sections">
                           <div className="admin-panel-heading">
                             <div><span className="admin-eyebrow">POLICY CONTENT</span><h2>{privacyPolicyForm.Sections.length} bagian</h2></div>
-                            <button className="admin-row-action" type="button" onClick={() => setPrivacyPolicyForm((current) => ({ ...current, Sections: [...current.Sections, { ID: '', Title: '', Content: '' }] }))}>+ Tambah bagian</button>
+                            <button className="admin-row-action" type="button" onClick={() => setPrivacyPolicyForm((current) => ({ ...current, Sections: [...current.Sections, { ID: '', Title: '', Content: '', UpdatedAt: null }] }))}>+ Tambah bagian</button>
                           </div>
                           {privacyPolicyForm.Sections.map((section, index) => (
                             <div className="admin-privacy-section" key={`${section.ID || 'section'}-${index}`}>
@@ -565,6 +575,7 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
                                 <span>Isi kebijakan (Markdown)</span>
                                 <textarea className="form-control" rows={5} value={section.Content} onChange={(event) => updatePrivacySection(index, 'Content', event.target.value)} />
                               </label>
+                              {section.UpdatedAt && <p className="admin-field-hint">Terakhir diperbarui: {formatPrivacyUpdatedAt(section.UpdatedAt)}</p>}
                               <button className="admin-row-delete" type="button" onClick={() => setPrivacyPolicyForm((current) => ({ ...current, Sections: current.Sections.filter((_, sectionIndex) => sectionIndex !== index) }))}>Hapus bagian</button>
                             </div>
                           ))}
@@ -602,7 +613,7 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
                             {itemConfig.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                           </select>
                         ) : (
-                          <input className="form-control" type={itemConfig.type === 'email' || itemConfig.type === 'url' ? itemConfig.type : 'text'} required={itemConfig.required} placeholder={itemConfig.placeholder || ''} value={form[itemConfig.name] ?? ''} onChange={(event) => setForm((current) => ({ ...current, [itemConfig.name]: event.target.value }))} />
+                          <input className="form-control" type={['email', 'tel', 'url'].includes(itemConfig.type) ? itemConfig.type : 'text'} required={itemConfig.required} placeholder={itemConfig.placeholder || ''} value={form[itemConfig.name] ?? ''} onChange={(event) => setForm((current) => ({ ...current, [itemConfig.name]: event.target.value }))} />
                         )}
                       </>
                     )}

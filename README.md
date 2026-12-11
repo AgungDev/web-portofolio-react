@@ -34,6 +34,12 @@ Editor tersedia untuk profil, proyek, keahlian, pengalaman, pendidikan, sertifik
 - `npm run build`
 - `npm run lint`
 
+## Deploy ke GitHub Pages
+
+Workflow `.github/workflows/deploy.yml` menjalankan build dan menerbitkan folder `dist` saat ada push ke branch `main`. Di GitHub, buka **Settings → Pages** dan pilih **GitHub Actions** sebagai sumber deployment. Jika branch utama bukan `main`, sesuaikan nama branch pada workflow.
+
+Build produksi menggunakan base path `/web-portofolio-react/` untuk URL project GitHub Pages. Untuk memuat data portofolio, tambahkan Actions variable `VITE_API_BASE_URL` di **Settings → Secrets and variables → Actions → Variables** dengan URL publik backend Go. Backend juga perlu mengizinkan origin GitHub Pages melalui CORS.
+
 Endpoint publik yang digunakan:
 
 - `/api/v1/public/profile`

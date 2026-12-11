@@ -1,5 +1,6 @@
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import Icon from '../Icon'
 import { field } from '../../utils/data'
 
 export function CVSection({ title, children, className = '' }) {
@@ -24,10 +25,11 @@ export function CVProfilePhoto({ model, profileImage }) {
 }
 
 export function CVProfileIdentity({ model, profileImage }) {
+  const categoryHeadline = field(model.selectedCategory, 'name', model.roleHeadline)
   return (
     <header className="cv-template-modern-profile">
       <h1>{model.name}</h1>
-      {model.roleHeadline && <p>{model.roleHeadline}</p>}
+      {categoryHeadline && <p>{categoryHeadline}</p>}
       <CVProfilePhoto model={model} profileImage={profileImage} />
     </header>
   )
@@ -38,7 +40,9 @@ export function CVContactDetails({ model, websiteUrl, websiteLabel }) {
   return (
     <div className="cv-contact">
       {field(profile, 'location') && <span><b>⌖</b>{field(profile, 'location')}</span>}
+      {field(profile, 'address') && <span><b><Icon name="pin" size={12} /></b>{field(profile, 'address')}</span>}
       {field(profile, 'email') && <a href={`mailto:${field(profile, 'email')}`}><b>✉</b>{field(profile, 'email')}</a>}
+      {field(profile, 'phone') && <a href={`tel:${field(profile, 'phone')}`}><b><Icon name="phone" size={12} /></b>{field(profile, 'phone')}</a>}
       {field(profile, 'github') && <a href={field(profile, 'github')} target="_blank" rel="noreferrer"><b>↗</b>GitHub</a>}
       <a href={websiteUrl} target="_blank" rel="noreferrer"><b>⌂</b>{websiteLabel}</a>
     </div>
@@ -134,12 +138,13 @@ export function CVSidebar({ model, viewsOnCV, profileImage }) {
 
 export function CVHeader({ model, websiteUrl, websiteLabel }) {
   const { selectedCategory, name, roleHeadline } = model
+  const categoryHeadline = field(selectedCategory, 'name', roleHeadline)
 
   return (
     <header className="cv-header">
       <span className="cv-overline">CURRICULUM VITAE{field(selectedCategory, 'name') ? ` / ${field(selectedCategory, 'name')}` : ''}</span>
       <h1>{name}</h1>
-      {roleHeadline && <p className="cv-headline">{roleHeadline}</p>}
+      {categoryHeadline && <p className="cv-headline">{categoryHeadline}</p>}
       <CVContactDetails model={model} websiteUrl={websiteUrl} websiteLabel={websiteLabel} />
     </header>
   )
