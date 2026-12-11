@@ -352,6 +352,24 @@
 
 .admin-skills-layout { display: grid; grid-template-columns: 1fr .85fr; gap: 15px; margin-bottom: 15px; }
 .admin-skill-form form { display: grid; gap: 14px; }
+.admin-project-skills-field { margin: 0; padding: 0; border: 0; }
+.admin-project-skills-field legend { margin-bottom: 7px; color: #aaa; font-size: 10px; }
+.admin-skill-autocomplete { position: relative; }
+.admin-skill-autocomplete-input { min-height: 45px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 9px; background: #171716; border: 1px solid #353331; }
+.admin-skill-autocomplete-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #ff7a1a1a; }
+.admin-skill-autocomplete-input > input { min-width: 180px; flex: 1 1 180px; height: 30px; padding: 0; color: var(--text-primary); background: transparent; border: 0; outline: 0; font-size: 12px; }
+.admin-skill-autocomplete-input > input::placeholder { color: #626262; }
+.admin-skill-token { display: inline-flex; align-items: center; gap: 4px; color: #ddd; font-size: 12px; }
+.admin-skill-token button { padding: 0 2px; color: #888; background: none; border: 0; font-size: 16px; line-height: 1; }
+.admin-skill-token button:hover { color: #ff8b79; }
+.admin-skill-suggestions { position: absolute; z-index: 20; top: calc(100% + 3px); right: 0; left: 0; max-height: 180px; overflow-y: auto; background: #1b1b19; border: 1px solid #353331; box-shadow: 0 12px 25px #0008; }
+.admin-skill-suggestions button { width: 100%; padding: 9px 11px; color: #c8c8c8; background: transparent; border: 0; text-align: left; font-size: 12px; }
+.admin-skill-suggestions button:hover,
+.admin-skill-suggestions button.active { color: var(--accent); background: #26221d; }
+.admin-category-checkboxes { margin: 0; padding: 0; border: 0; }
+.admin-category-checkboxes legend { margin-bottom: 7px; color: #aaa; font-size: 10px; }
+.admin-category-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; }
+.admin-category-options .admin-checkbox-label { min-height: 32px; }
 .admin-skill-form .admin-modal-actions { justify-content: flex-start; }
 .admin-category-form { display: flex; gap: 7px; }
 .admin-category-form > button { width: 45px; flex: 0 0 auto; color: #17110c; background: var(--accent); border: 0; font-size: 21px; }

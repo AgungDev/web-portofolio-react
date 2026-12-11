@@ -1,0 +1,116 @@
+.cv-document.cv-template-modern-classic {
+  grid-template-columns: 34% minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  align-content: stretch;
+}
+
+.cv-document.cv-template-modern-classic .cv-template-modern-sidebar {
+  position: relative;
+  align-self: start;
+  padding: 5mm;
+  border: 0;
+  background: transparent;
+  color: #f4f4f4;
+  z-index: 0;
+}
+
+.cv-document.cv-template-modern-classic .cv-template-modern-sidebar::before {
+  position: absolute;
+  top: -10mm;
+  right: 0;
+  bottom: 0;
+  left: -8mm;
+  background: var(--cv-theme-primary);
+  content: '';
+  z-index: 0;
+}
+
+.cv-template-modern-sidebar .cv-sidebar-content {
+  position: relative;
+  z-index: 1;
+  display: flow-root;
+}
+
+.cv-template-modern-profile {
+  margin-bottom: 7mm;
+  text-align: center;
+}
+
+.cv-template-modern-profile h1 {
+  margin: 0;
+  color: #fff;
+  font: 700 17pt/1.1 Arial, Helvetica, sans-serif;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.cv-template-modern-profile p {
+  margin: 4px 0 0;
+  color: #d3d3d3;
+  font-size: 7.5pt;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.cv-template-modern-sidebar .cv-avatar {
+  width: 82%;
+  max-width: 42mm;
+  margin: 6mm auto 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+}
+
+.cv-template-modern-sidebar .cv-section {
+  margin-top: 6mm;
+}
+
+.cv-template-modern-sidebar .cv-section > h2 {
+  color: #fff;
+  border-bottom-color: #6a6a6a;
+  font-size: 8.5pt;
+}
+
+.cv-template-modern-sidebar .cv-sidebar-entry time,
+.cv-template-modern-sidebar .cv-sidebar-entry p,
+.cv-template-modern-sidebar .cv-sidebar-skill-list li,
+.cv-template-modern-sidebar .cv-entry-skills {
+  color: #dedede;
+}
+
+.cv-template-modern-sidebar .cv-sidebar-entry h3,
+.cv-template-modern-sidebar .cv-entry-skills strong {
+  color: #fff;
+}
+
+.cv-template-modern-sidebar .cv-contact {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  color: #eee;
+  background: transparent;
+  font-size: 7.5pt;
+}
+
+.cv-template-modern-sidebar .cv-contact b {
+  color: #fff;
+}
+
+.cv-template-modern-main {
+  padding-left: 7mm;
+}
+
+.cv-template-modern-main .cv-main-content > .cv-section:first-child {
+  margin-top: 0;
+}
+
+.cv-template-modern-main .cv-section > h2,
+.cv-template-modern-main .cv-preferences h2 {
+  font-size: 9.5pt;
+}
+
+.cv-template-modern-main .cv-sidebar-skill-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}

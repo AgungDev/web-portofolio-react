@@ -606,6 +606,21 @@ main {
   font-size: 8px;
 }
 
+.project-status {
+  display: inline-flex;
+  margin-top: 9px;
+  padding: 4px 7px;
+  color: #d3a87e;
+  border: 1px solid #55402e;
+  font: 8px var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.project-status-completed { color: #9baa8c; border-color: #3a4938; }
+.project-status-in-progress { color: #d3a87e; border-color: #55402e; }
+.project-status-planned { color: #9ca8b8; border-color: #394453; }
+
 .project-title-row h3 {
   margin: 7px 0 0;
   font: 500 20px/1.2 var(--font-display);

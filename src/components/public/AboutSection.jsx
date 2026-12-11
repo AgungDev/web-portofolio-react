@@ -6,7 +6,12 @@ function SkillGroups({ categories, skills }) {
   const groups = categories
     .map((category) => ({
       category,
-      items: visibleSkills.filter((skill) => field(skill, 'categoryId') === field(category, 'id')),
+      items: visibleSkills.filter((skill) => {
+        const categoryIDs = field(skill, 'categoryIds')
+        return Array.isArray(categoryIDs) && categoryIDs.length > 0
+          ? categoryIDs.map(String).includes(String(field(category, 'id')))
+          : String(field(skill, 'categoryId', '')) === String(field(category, 'id'))
+      }),
     }))
     .filter((group) => group.items.length > 0)
 

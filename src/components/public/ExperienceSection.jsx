@@ -22,6 +22,11 @@ export default function ExperienceSection({ experiences }) {
               <h3>{field(item, 'role', 'Peran')}</h3>
               <span className="timeline-company">{field(item, 'company', 'Organisasi')}</span>
               {field(item, 'description') && <p>{field(item, 'description')}</p>}
+              {Array.isArray(field(item, 'skillNames')) && field(item, 'skillNames').length > 0 && (
+                <div className="tag-list experience-skills">
+                  {field(item, 'skillNames').map((skill) => <span key={skill}>{skill}</span>)}
+                </div>
+              )}
             </div>
             <span className="timeline-location">{field(item, 'location')}</span>
           </article>

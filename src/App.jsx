@@ -6,6 +6,7 @@ import { field, text } from './utils/data'
 import AdminApp from './components/admin/AdminApp'
 import AboutSection from './components/public/AboutSection'
 import ContactSection from './components/public/ContactSection'
+import CVPage from './components/public/CVPage'
 import ExperienceSection from './components/public/ExperienceSection'
 import HeroSection from './components/public/HeroSection'
 import ProjectsSection from './components/public/ProjectsSection'
@@ -75,6 +76,7 @@ export default function App() {
   if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/')) {
     return <AdminApp />
   }
+  if (window.location.pathname === '/curriculum-vitae') return <CVPage />
   const routeSegments = window.location.pathname.split('/').filter(Boolean)
   if (routeSegments.length === 3 && routeSegments[2] === 'privacy-policy') {
     return <ProjectPrivacyPage slug={routeSegments[0]} version={routeSegments[1]} />

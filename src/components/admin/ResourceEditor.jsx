@@ -30,10 +30,20 @@ const resourceConfig = {
       { name: 'Slug', label: 'Slug URL', required: true },
       { name: 'Description', label: 'Deskripsi (Markdown)', type: 'textarea', placeholder: '## Ringkasan proyek\nJelaskan proyek dengan **teks tebal**, daftar, tautan, atau kode.', required: true },
       { name: 'Thumbnail', label: 'Thumbnail (URL)' },
-      { name: 'Technologies', label: 'Teknologi (pisahkan dengan koma)', type: 'tags' },
+      { name: 'SkillIDs', label: 'Keahlian', type: 'skill-autocomplete' },
       { name: 'Repository', label: 'Repository URL', type: 'url' },
       { name: 'Demo', label: 'Demo URL', type: 'url' },
-      { name: 'Status', label: 'Status', placeholder: 'completed' },
+      {
+        name: 'Status',
+        label: 'Status',
+        type: 'select',
+        defaultValue: 'completed',
+        options: [
+          { value: 'planned', label: 'Planned' },
+          { value: 'in-progress', label: 'In Progress' },
+          { value: 'completed', label: 'Completed' },
+        ],
+      },
       { name: 'Featured', label: 'Proyek unggulan', type: 'checkbox' },
       { name: 'PrivacyEnabled', label: 'Gunakan kebijakan privasi', type: 'checkbox' },
       { name: 'PrivacyPolicy', label: 'Isi kebijakan privasi', type: 'privacy-policy-editor' },
@@ -50,6 +60,7 @@ const resourceConfig = {
       { name: 'Location', label: 'Lokasi' },
       { name: 'Period', label: 'Periode', placeholder: '2022 — sekarang' },
       { name: 'Description', label: 'Deskripsi', type: 'textarea' },
+      { name: 'SkillIDs', label: 'Keahlian', type: 'skill-autocomplete' },
       { name: 'Logo', label: 'Logo (URL)' },
       { name: 'Published', label: 'Publikasikan', type: 'checkbox', defaultValue: true },
     ],
@@ -64,6 +75,7 @@ const resourceConfig = {
       { name: 'Field', label: 'Bidang studi' },
       { name: 'Period', label: 'Periode' },
       { name: 'Description', label: 'Deskripsi', type: 'textarea' },
+      { name: 'SkillIDs', label: 'Keahlian', type: 'skill-autocomplete' },
       { name: 'Location', label: 'Lokasi' },
       { name: 'Published', label: 'Publikasikan', type: 'checkbox', defaultValue: true },
     ],
@@ -78,6 +90,7 @@ const resourceConfig = {
       { name: 'IssueDate', label: 'Tanggal terbit', placeholder: '2024' },
       { name: 'CredentialID', label: 'ID kredensial' },
       { name: 'CredentialURL', label: 'URL kredensial', type: 'url' },
+      { name: 'SkillIDs', label: 'Keahlian', type: 'skill-autocomplete' },
       { name: 'Image', label: 'Gambar (URL)' },
       { name: 'Published', label: 'Publikasikan', type: 'checkbox', defaultValue: true },
     ],
@@ -90,6 +103,7 @@ const resourceConfig = {
       { name: 'Title', label: 'Judul pencapaian', required: true },
       { name: 'Description', label: 'Deskripsi', type: 'textarea' },
       { name: 'Date', label: 'Tanggal' },
+      { name: 'SkillIDs', label: 'Keahlian', type: 'skill-autocomplete' },
       { name: 'Image', label: 'Gambar (URL)' },
       { name: 'Link', label: 'Tautan', type: 'url' },
       { name: 'Published', label: 'Publikasikan', type: 'checkbox', defaultValue: true },
@@ -108,9 +122,14 @@ const resourceConfig = {
   },
 }
 
+const resourcesWithSkills = new Set(['projects', 'experiences', 'education', 'certificates', 'achievements'])
+
 function readFormValue(item, fieldConfig) {
   const value = field(item, fieldConfig.name, fieldConfig.defaultValue ?? (fieldConfig.type === 'checkbox' ? false : ''))
   if (fieldConfig.type === 'tags') return Array.isArray(value) ? value.join(', ') : value || ''
+  if (fieldConfig.type === 'skill-autocomplete') {
+    return Array.isArray(value) ? value.map(String) : []
+  }
   return value ?? ''
 }
 
@@ -127,12 +146,99 @@ function toPayload(form, config, editingItem) {
     if (item.type === 'checkbox') value = Boolean(value)
     payload[item.name] = value
   })
+  if (config === resourceConfig.projects && !Array.isArray(payload.Technologies)) {
+    payload.Technologies = []
+  }
   return payload
+}
+
+function SkillAutocomplete({ skills, selectedIDs, onChange, disabled }) {
+  const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
+  const selectedSkills = selectedIDs
+    .map((id) => skills.find((skill) => String(field(skill, 'id')) === id))
+    .filter(Boolean)
+  const selectedSet = new Set(selectedIDs)
+  const normalizedQuery = query.trim().toLowerCase()
+  const suggestions = normalizedQuery
+    ? skills.filter((skill) => {
+      const id = String(field(skill, 'id'))
+      return !selectedSet.has(id) && String(field(skill, 'name')).toLowerCase().includes(normalizedQuery)
+    })
+    : []
+
+  function selectSkill(skill) {
+    const id = String(field(skill, 'id'))
+    onChange([...selectedIDs, id])
+    setQuery('')
+    setActiveIndex(0)
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === 'ArrowDown' && suggestions.length > 0) {
+      event.preventDefault()
+      setActiveIndex((index) => (index + 1) % suggestions.length)
+    } else if (event.key === 'ArrowUp' && suggestions.length > 0) {
+      event.preventDefault()
+      setActiveIndex((index) => (index - 1 + suggestions.length) % suggestions.length)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      if (suggestions.length > 0) selectSkill(suggestions[activeIndex] || suggestions[0])
+    } else if (event.key === 'Backspace' && !query && selectedIDs.length > 0) {
+      onChange(selectedIDs.slice(0, -1))
+    } else if (event.key === 'Escape') {
+      setQuery('')
+    }
+  }
+
+  return (
+    <div className="admin-skill-autocomplete">
+      <div className="admin-skill-autocomplete-input">
+        {selectedSkills.map((skill, index) => (
+          <span className="admin-skill-token" key={field(skill, 'id')}>
+            {field(skill, 'name')}{index < selectedSkills.length - 1 ? ',' : ''}
+            <button type="button" disabled={disabled} onClick={() => onChange(selectedIDs.filter((id) => id !== String(field(skill, 'id'))))} aria-label={`Hapus ${field(skill, 'name')}`}>×</button>
+          </span>
+        ))}
+        <input
+          type="text"
+          value={query}
+          disabled={disabled}
+          placeholder={selectedSkills.length ? '' : 'Cari keahlian, misalnya Go atau PHP'}
+          onChange={(event) => { setQuery(event.target.value); setActiveIndex(0) }}
+          onKeyDown={handleKeyDown}
+          aria-label="Cari keahlian"
+          aria-autocomplete="list"
+          aria-expanded={suggestions.length > 0}
+        />
+      </div>
+      {suggestions.length > 0 && (
+        <div className="admin-skill-suggestions" role="listbox">
+          {suggestions.map((skill, index) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={index === activeIndex}
+              className={index === activeIndex ? 'active' : ''}
+              key={field(skill, 'id')}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => selectSkill(skill)}
+            >
+              {field(skill, 'name')}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
   const config = resourceConfig[resource]
   const [items, setItems] = useState([])
+  const [skills, setSkills] = useState([])
+  const [skillsLoading, setSkillsLoading] = useState(false)
+  const [skillsError, setSkillsError] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -173,6 +279,39 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
       controller.abort()
     }
   }, [apiKey, config.endpoint, config.title, onUnauthorized, reloadKey, resource])
+
+  useEffect(() => {
+    if (!resourcesWithSkills.has(resource)) {
+      setSkillsLoading(false)
+      setSkillsError('')
+      return undefined
+    }
+
+    const controller = new AbortController()
+    let active = true
+    setSkillsLoading(true)
+    setSkillsError('')
+    fetchAdminResource('/skills', { apiKey, signal: controller.signal })
+      .then((data) => {
+        if (active) setSkills(Array.isArray(data?.items) ? data.items : [])
+      })
+      .catch((requestError) => {
+        if (!active || requestError.name === 'AbortError') return
+        if (requestError.status === 401) {
+          onUnauthorized()
+          return
+        }
+        setSkillsError(requestError.message || 'Gagal memuat keahlian.')
+      })
+      .finally(() => {
+        if (active) setSkillsLoading(false)
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [apiKey, onUnauthorized, resource])
 
   useEffect(() => {
     if (resource !== 'projects' || !editorOpen || !editingItem) return undefined
@@ -217,7 +356,7 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
 
   function openEditor(item = null) {
     setEditingItem(item)
-    setForm(Object.fromEntries(config.fields.map((itemConfig) => [itemConfig.name, item ? readFormValue(item, itemConfig) : (itemConfig.defaultValue ?? (itemConfig.type === 'checkbox' ? false : ''))])))
+    setForm(Object.fromEntries(config.fields.map((itemConfig) => [itemConfig.name, item ? readFormValue(item, itemConfig) : (itemConfig.defaultValue ?? (itemConfig.type === 'checkbox' ? false : itemConfig.type === 'skill-autocomplete' ? [] : ''))])))
     setPrivacyPolicyForm({ Title: '', Status: 'published', UpdatedLabel: '', Sections: [] })
     setPrivacyPolicyLoading(resource === 'projects' && Boolean(item))
     setPrivacyPolicyLoadError('')
@@ -434,6 +573,21 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
                       </>
                     ) : <p className="admin-field-hint">Aktifkan opsi “Gunakan kebijakan privasi” untuk menambahkan kebijakan khusus bagi proyek ini.</p>}
                   </div>
+                ) : itemConfig.type === 'skill-autocomplete' ? (
+                  <fieldset className="admin-form-field full admin-project-skills-field" key={itemConfig.name}>
+                    <legend>{itemConfig.label}</legend>
+                    {skillsLoading ? <p className="admin-field-hint">Memuat daftar keahlian...</p> : skillsError ? (
+                      <p className="admin-field-error" role="alert">{skillsError}</p>
+                    ) : skills.length === 0 ? (
+                      <p className="admin-field-hint">Belum ada keahlian. Tambahkan keahlian terlebih dahulu untuk menghubungkannya.</p>
+                    ) : (
+                      <SkillAutocomplete
+                        skills={skills}
+                        selectedIDs={Array.isArray(form.SkillIDs) ? form.SkillIDs : []}
+                        onChange={(SkillIDs) => setForm((current) => ({ ...current, SkillIDs }))}
+                      />
+                    )}
+                  </fieldset>
                 ) : (
                   <label className={`admin-form-field ${itemConfig.type === 'textarea' ? 'full' : ''} ${itemConfig.type === 'checkbox' ? 'checkbox-field' : ''}`} key={itemConfig.name}>
                     {itemConfig.type === 'checkbox' ? (
@@ -443,6 +597,10 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
                         <span>{itemConfig.label}{itemConfig.required && <b> *</b>}</span>
                         {itemConfig.type === 'textarea' ? (
                           <textarea className="form-control" rows={4} required={itemConfig.required} value={form[itemConfig.name] ?? ''} onChange={(event) => setForm((current) => ({ ...current, [itemConfig.name]: event.target.value }))} />
+                        ) : itemConfig.type === 'select' ? (
+                          <select className="form-select" required={itemConfig.required} value={form[itemConfig.name] ?? itemConfig.defaultValue ?? ''} onChange={(event) => setForm((current) => ({ ...current, [itemConfig.name]: event.target.value }))}>
+                            {itemConfig.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                          </select>
                         ) : (
                           <input className="form-control" type={itemConfig.type === 'email' || itemConfig.type === 'url' ? itemConfig.type : 'text'} required={itemConfig.required} placeholder={itemConfig.placeholder || ''} value={form[itemConfig.name] ?? ''} onChange={(event) => setForm((current) => ({ ...current, [itemConfig.name]: event.target.value }))} />
                         )}
@@ -454,7 +612,7 @@ export default function ResourceEditor({ resource, apiKey, onUnauthorized }) {
               {error && <div className="alert alert-danger admin-alert" role="alert">{error}</div>}
               <div className="admin-modal-actions">
                 <button className="admin-cancel-button" type="button" onClick={() => setEditorOpen(false)}>Batal</button>
-                <button className="btn admin-primary-button" type="submit" disabled={saving || (resource === 'projects' && privacyPolicyLoading)}>{saving ? 'Menyimpan...' : 'Simpan perubahan'} <Icon name="arrow" size={15} /></button>
+                <button className="btn admin-primary-button" type="submit" disabled={saving || (resourcesWithSkills.has(resource) && (skillsLoading || Boolean(skillsError))) || (resource === 'projects' && privacyPolicyLoading)}>{saving ? 'Menyimpan...' : 'Simpan perubahan'} <Icon name="arrow" size={15} /></button>
               </div>
             </form>
           </section>

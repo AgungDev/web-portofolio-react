@@ -32,8 +32,8 @@ export default function SiteHeader() {
             <span className="nav-index">0{index + 1}</span> {label}
           </a>
         ))}
-        <a className="nav-contact" href="#contact" onClick={closeMenu}>
-          Kontak <Icon name="arrow" size={15} />
+        <a className="nav-contact" href="/curriculum-vitae" onClick={closeMenu}>
+          Curriculum Vitae <Icon name="arrow" size={15} />
         </a>
       </nav>
     </header>

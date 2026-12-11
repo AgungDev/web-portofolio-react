@@ -5,6 +5,7 @@ import Icon from '../Icon'
 import SectionHeading from './SectionHeading'
 import { resolveMediaUrl } from '../../services/portfolioApi'
 import { field } from '../../utils/data'
+import { projectStatusLabel } from '../../utils/projectStatus'
 
 function plainDescription(markdown) {
   return String(markdown)
@@ -18,10 +19,20 @@ function plainDescription(markdown) {
     .trim()
 }
 
+function projectTags(project) {
+  const technologies = field(project, 'technologies', [])
+  const skillNames = field(project, 'skillNames', [])
+  const tags = Array.isArray(skillNames) && skillNames.length > 0
+    ? skillNames
+    : Array.isArray(technologies) ? technologies : []
+  return [...new Set(tags)]
+}
+
 function ProjectCard({ project, index, onDetails }) {
   const title = field(project, 'title', 'Proyek tanpa judul')
   const thumbnail = resolveMediaUrl(field(project, 'thumbnail'))
-  const technologies = field(project, 'technologies', [])
+  const tags = projectTags(project)
+  const status = projectStatusLabel(project)
 
   return (
     <article className={`project-card project-card-${index % 2}`}>
@@ -31,7 +42,7 @@ function ProjectCard({ project, index, onDetails }) {
             <span className="project-art-grid" />
             <span className="project-art-mark">{String(index + 1).padStart(2, '0')}</span>
             <Icon name="terminal" size={30} />
-            <span className="project-art-caption">DIGITAL / {field(project, 'status', 'PROJECT')}</span>
+            <span className="project-art-caption">DIGITAL / PROJECT</span>
           </div>
         )}
         {field(project, 'featured') && <span className="featured-label">FEATURED</span>}
@@ -41,6 +52,7 @@ function ProjectCard({ project, index, onDetails }) {
           <div>
             <span className="project-number">PROJECT — {String(index + 1).padStart(2, '0')}</span>
             <h3>{title}</h3>
+            {status && <span className={`project-status project-status-${status.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>{status}</span>}
           </div>
           {field(project, 'demo') && (
             <a className="project-link" href={field(project, 'demo')} target="_blank" rel="noreferrer" aria-label={`Buka ${title}`}>
@@ -50,7 +62,7 @@ function ProjectCard({ project, index, onDetails }) {
         </div>
         <p className="project-summary">{plainDescription(field(project, 'description', 'Sebuah eksplorasi produk digital yang dirancang dengan fokus pada pengalaman pengguna.'))}</p>
         <div className="tag-list">
-          {technologies.slice(0, 4).map((technology) => <span key={technology}>{technology}</span>)}
+          {tags.slice(0, 4).map((technology) => <span key={technology}>{technology}</span>)}
         </div>
         <button className="project-detail-button" type="button" onClick={() => onDetails(project)}>
           Lihat detail proyek <Icon name="arrow" size={13} />
@@ -126,9 +138,9 @@ export default function ProjectsSection({ projects }) {
                 {field(selectedProject, 'description', 'Belum ada deskripsi untuk proyek ini.')}
               </ReactMarkdown>
             </div>
-            {field(selectedProject, 'technologies', []).length > 0 && (
+            {projectTags(selectedProject).length > 0 && (
               <div className="tag-list project-modal-tags">
-                {field(selectedProject, 'technologies', []).map((technology) => <span key={technology}>{technology}</span>)}
+                {projectTags(selectedProject).map((technology) => <span key={technology}>{technology}</span>)}
               </div>
             )}
             <div className="project-modal-links">

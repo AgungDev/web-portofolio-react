@@ -3,7 +3,7 @@ import { fetchAdminResource } from '../../services/portfolioApi'
 import { field } from '../../utils/data'
 import Icon from '../Icon'
 
-const emptyForm = { ID: '', Name: '', CategoryID: '', Level: 0, Published: true, SortOrder: 0 }
+const emptyForm = { ID: '', Name: '', CategoryID: '', CategoryIDs: [], Level: 0, Published: true, SortOrder: 0 }
 
 export default function SkillsEditor({ apiKey, onUnauthorized }) {
   const [categories, setCategories] = useState([])
@@ -58,11 +58,16 @@ export default function SkillsEditor({ apiKey, onUnauthorized }) {
   }
 
   function startEdit(skill) {
+    const categoryIDs = field(skill, 'categoryIds')
+    const selectedCategoryIDs = Array.isArray(categoryIDs) && categoryIDs.length > 0
+      ? categoryIDs.map(String)
+      : [String(field(skill, 'categoryId', ''))].filter(Boolean)
     setEditing(true)
     setForm({
       ID: field(skill, 'id'),
       Name: field(skill, 'name'),
-      CategoryID: field(skill, 'categoryId'),
+      CategoryID: selectedCategoryIDs[0] || '',
+      CategoryIDs: selectedCategoryIDs,
       Level: field(skill, 'level', 0),
       Published: field(skill, 'published', true),
       SortOrder: field(skill, 'sortOrder', 0),
@@ -76,7 +81,8 @@ export default function SkillsEditor({ apiKey, onUnauthorized }) {
     const body = {
       ID: form.ID,
       Name: form.Name,
-      CategoryID: form.CategoryID,
+      CategoryID: form.CategoryIDs[0] || form.CategoryID,
+      CategoryIDs: form.CategoryIDs,
       Level: Number(form.Level) || 0,
       Published: Boolean(form.Published),
       SortOrder: Number(form.SortOrder) || 0,
@@ -133,12 +139,35 @@ export default function SkillsEditor({ apiKey, onUnauthorized }) {
           <div className="admin-panel-heading"><div><span className="admin-eyebrow">{editing ? 'EDIT SKILL' : 'NEW SKILL'}</span><h2>{editing ? 'Perbarui keahlian' : 'Tambah keahlian'}</h2></div><Icon name="terminal" size={18} /></div>
           <form onSubmit={saveSkill}>
             <label className="admin-form-field"><span>Nama keahlian <b>*</b></span><input className="form-control" required value={form.Name} onChange={(event) => setForm((current) => ({ ...current, Name: event.target.value }))} /></label>
-            <label className="admin-form-field"><span>Kategori <b>*</b></span><select className="form-select" required value={form.CategoryID} onChange={(event) => setForm((current) => ({ ...current, CategoryID: event.target.value }))}><option value="">Pilih kategori</option>{categories.map((category) => <option key={field(category, 'id')} value={field(category, 'id')}>{field(category, 'name')}</option>)}</select></label>
+            <fieldset className="admin-form-field admin-category-checkboxes">
+              <legend>Kategori <b>*</b></legend>
+              <div className="admin-category-options">
+                {categories.map((category) => {
+                  const categoryID = String(field(category, 'id'))
+                  const checked = form.CategoryIDs.includes(categoryID)
+                  return (
+                    <label className="admin-checkbox-label" key={categoryID}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(event) => setForm((current) => {
+                          const nextIDs = event.target.checked
+                            ? [...current.CategoryIDs, categoryID]
+                            : current.CategoryIDs.filter((id) => id !== categoryID)
+                          return { ...current, CategoryIDs: nextIDs, CategoryID: nextIDs[0] || '' }
+                        })}
+                      />
+                      {field(category, 'name')}
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
             <label className="admin-form-field"><span>Level (0–100)</span><input className="form-control" type="number" min="0" max="100" value={form.Level} onChange={(event) => setForm((current) => ({ ...current, Level: event.target.value }))} /></label>
             <label className="admin-checkbox-label"><input type="checkbox" checked={Boolean(form.Published)} onChange={(event) => setForm((current) => ({ ...current, Published: event.target.checked }))} /> Tampilkan ke publik</label>
             <div className="admin-modal-actions">
               {editing && <button className="admin-cancel-button" type="button" onClick={() => { setEditing(false); setForm(emptyForm) }}>Batal</button>}
-              <button className="btn admin-primary-button" type="submit" disabled={saving || categories.length === 0}>{saving ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Tambah keahlian'} <Icon name="arrow" size={15} /></button>
+              <button className="btn admin-primary-button" type="submit" disabled={saving || categories.length === 0 || form.CategoryIDs.length === 0}>{saving ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Tambah keahlian'} <Icon name="arrow" size={15} /></button>
             </div>
           </form>
         </section>
@@ -150,7 +179,12 @@ export default function SkillsEditor({ apiKey, onUnauthorized }) {
           </form>
           <div className="admin-category-list">
             {categories.map((category) => (
-              <div key={field(category, 'id')}><span>{field(category, 'name')}</span><small>{skills.filter((skill) => field(skill, 'categoryId') === field(category, 'id')).length} ITEM</small><button type="button" onClick={() => deleteCategory(category)} aria-label={`Hapus kategori ${field(category, 'name')}`}>×</button></div>
+              <div key={field(category, 'id')}><span>{field(category, 'name')}</span><small>{skills.filter((skill) => {
+                const categoryIDs = field(skill, 'categoryIds')
+                return Array.isArray(categoryIDs)
+                  ? categoryIDs.map(String).includes(String(field(category, 'id')))
+                  : String(field(skill, 'categoryId', '')) === String(field(category, 'id'))
+              }).length} ITEM</small><button type="button" onClick={() => deleteCategory(category)} aria-label={`Hapus kategori ${field(category, 'name')}`}>×</button></div>
             ))}
             {!loading && categories.length === 0 && <p className="admin-empty-copy">Buat kategori untuk mulai menambah keahlian.</p>}
           </div>
@@ -162,9 +196,13 @@ export default function SkillsEditor({ apiKey, onUnauthorized }) {
           <table className="table admin-table align-middle mb-0">
             <thead><tr><th>NAMA</th><th>KATEGORI</th><th>LEVEL</th><th>STATUS</th><th className="text-end">AKSI</th></tr></thead>
             <tbody>{skills.map((skill, index) => {
-              const category = categories.find((item) => field(item, 'id') === field(skill, 'categoryId'))
+              const categoryIDs = field(skill, 'categoryIds')
+              const selectedCategoryIDs = Array.isArray(categoryIDs) && categoryIDs.length > 0
+                ? categoryIDs.map(String)
+                : [String(field(skill, 'categoryId', ''))].filter(Boolean)
+              const skillCategories = categories.filter((item) => selectedCategoryIDs.includes(String(field(item, 'id'))))
               const published = field(skill, 'published', true)
-              return <tr key={field(skill, 'id', index)}><td><strong>{field(skill, 'name')}</strong></td><td>{field(category, 'name', '—')}</td><td>{field(skill, 'level', 0)}%</td><td><span className={published ? 'admin-status published' : 'admin-status draft'}><i />{published ? 'Published' : 'Draft'}</span></td><td className="text-end"><button className="admin-row-action" type="button" onClick={() => startEdit(skill)}>Edit</button><button className="admin-row-delete" type="button" onClick={() => deleteItem(skill)}>Hapus</button></td></tr>
+              return <tr key={field(skill, 'id', index)}><td><strong>{field(skill, 'name')}</strong></td><td>{skillCategories.map((category) => field(category, 'name')).join(', ') || '—'}</td><td>{field(skill, 'level', 0)}%</td><td><span className={published ? 'admin-status published' : 'admin-status draft'}><i />{published ? 'Published' : 'Draft'}</span></td><td className="text-end"><button className="admin-row-action" type="button" onClick={() => startEdit(skill)}>Edit</button><button className="admin-row-delete" type="button" onClick={() => deleteItem(skill)}>Hapus</button></td></tr>
             })}</tbody>
           </table>
         </div>
