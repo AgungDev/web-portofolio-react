@@ -1,4 +1,5 @@
 import { field } from '../../utils/data'
+import { withBasePath } from '../../utils/routes'
 
 export default function CVFilters({
   templates,
@@ -27,7 +28,7 @@ export default function CVFilters({
   return (
     <aside className="cv-filter-panel" aria-label="CV filters">
       <div className="cv-filter-toolbar">
-        <a className="cv-back-link" href="/">← Back to portfolio</a>
+        <a className="cv-back-link" href={withBasePath('/')}>← Back to portfolio</a>
         <button className="cv-print-button" type="button" onClick={onPrint}>Print / Save PDF</button>
       </div>
       <label className="cv-role-select">

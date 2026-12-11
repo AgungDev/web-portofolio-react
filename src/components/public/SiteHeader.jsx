@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from '../Icon'
+import { withBasePath } from '../../utils/routes'
 
 const sections = [
   ['work', 'Karya'],
@@ -32,7 +33,7 @@ export default function SiteHeader() {
             <span className="nav-index">0{index + 1}</span> {label}
           </a>
         ))}
-        <a className="nav-contact" href="/curriculum-vitae" onClick={closeMenu}>
+        <a className="nav-contact" href={withBasePath('/curriculum-vitae')} onClick={closeMenu}>
           Curriculum Vitae <Icon name="arrow" size={15} />
         </a>
       </nav>

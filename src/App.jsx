@@ -14,6 +14,7 @@ import ProjectPrivacyPage from './components/public/ProjectPrivacyPage'
 import NotFoundPage from './components/public/NotFoundPage'
 import SiteFooter from './components/public/SiteFooter'
 import SiteHeader from './components/public/SiteHeader'
+import { getAppPathname } from './utils/routes'
 
 const currentYear = new Date().getFullYear()
 
@@ -78,11 +79,12 @@ function PublicPortfolio() {
 }
 
 export default function App() {
-  if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/')) {
+  const pathname = getAppPathname(window.location.pathname)
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return <AdminApp />
   }
-  if (window.location.pathname === '/curriculum-vitae') return <CVPage />
-  const routeSegments = window.location.pathname.split('/').filter(Boolean)
+  if (pathname === '/curriculum-vitae') return <CVPage />
+  const routeSegments = pathname.split('/').filter(Boolean)
   if (routeSegments.length === 3 && routeSegments[2] === 'privacy-policy') {
     return <ProjectPrivacyPage slug={routeSegments[0]} version={routeSegments[1]} />
   }

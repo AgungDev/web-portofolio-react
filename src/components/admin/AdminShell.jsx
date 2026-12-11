@@ -1,4 +1,5 @@
 import Icon from '../Icon'
+import { withBasePath } from '../../utils/routes'
 
 const navigation = [
   { id: 'overview', label: 'Ringkasan', icon: 'pulse' },
@@ -17,7 +18,7 @@ export default function AdminShell({ activePage, onNavigate, onLogout, children 
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
-        <a className="admin-brand" href="/" aria-label="Portofolio publik">
+        <a className="admin-brand" href={withBasePath('/')} aria-label="Portofolio publik">
           <span className="admin-brand-mark">A<span>.</span></span>
           <span>PORTOFOLIO<span className="admin-brand-sub">CONTROL ROOM</span></span>
         </a>
@@ -37,7 +38,7 @@ export default function AdminShell({ activePage, onNavigate, onLogout, children 
           ))}
         </nav>
         <div className="admin-sidebar-bottom">
-          <a href="/" className="admin-public-link"><Icon name="arrow" size={15} /> Lihat portofolio</a>
+          <a href={withBasePath('/')} className="admin-public-link"><Icon name="arrow" size={15} /> Lihat portofolio</a>
           <button className="admin-logout" type="button" onClick={onLogout}>Keluar <span>↗</span></button>
           <span className="admin-version">ADMIN CONSOLE / 1.0</span>
         </div>

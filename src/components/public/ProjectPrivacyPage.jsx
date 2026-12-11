@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { fetchPublicResource } from '../../services/portfolioApi'
 import { field } from '../../utils/data'
 import NotFoundPage from './NotFoundPage'
+import { withBasePath } from '../../utils/routes'
 
 function extractDocumentHeading(content) {
   const markdown = String(content || '')
@@ -79,7 +80,7 @@ export default function ProjectPrivacyPage({ slug, version }) {
   return (
     <main className="project-policy-page">
       <header className="project-policy-toolbar">
-        <a className="project-policy-back" href="/">← Portofolio</a>
+        <a className="project-policy-back" href={withBasePath('/')}>← Portofolio</a>
         <span>KEBIJAKAN PRIVASI / {displayVersion}</span>
       </header>
       {error ? (

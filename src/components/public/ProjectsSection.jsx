@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import Icon from '../Icon'
+import { withBasePath } from '../../utils/routes'
 import SectionHeading from './SectionHeading'
 import { resolveMediaUrl } from '../../services/portfolioApi'
 import { field } from '../../utils/data'
@@ -149,7 +150,7 @@ export default function ProjectsSection({ projects }) {
               {field(selectedProject, 'privacyPolicyID') && (
                 <a
                   className="project-modal-link"
-                  href={`/${encodeURIComponent(field(selectedProject, 'slug'))}/${Number(field(selectedProject, 'privacyPolicyVersion')) || 1}/privacy-policy`}
+                  href={withBasePath(`/${encodeURIComponent(field(selectedProject, 'slug'))}/${Number(field(selectedProject, 'privacyPolicyVersion')) || 1}/privacy-policy`)}
                   target="_blank"
                   rel="noreferrer"
                 >

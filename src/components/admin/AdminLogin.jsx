@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from '../Icon'
+import { withBasePath } from '../../utils/routes'
 
 export default function AdminLogin({ onLogin, busy, error }) {
   const [password, setPassword] = useState('')
@@ -11,9 +12,9 @@ export default function AdminLogin({ onLogin, busy, error }) {
 
   return (
     <main className="admin-login-page">
-      <a className="admin-back-link" href="/">← Kembali ke portofolio</a>
+      <a className="admin-back-link" href={withBasePath('/')}>← Kembali ke portofolio</a>
       <section className="admin-login-card">
-        <a className="admin-logo" href="/" aria-label="Kembali ke portofolio">A<span>.</span></a>
+        <a className="admin-logo" href={withBasePath('/')} aria-label="Kembali ke portofolio">A<span>.</span></a>
         <span className="admin-eyebrow">RUANG KERJA / PRIVATE ACCESS</span>
         <h1>Selamat datang<br /><span>kembali.</span></h1>
         <p>Masuk untuk mengelola konten portofolio Anda.</p>

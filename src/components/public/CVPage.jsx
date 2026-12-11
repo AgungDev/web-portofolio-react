@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchPublicResource, resolveMediaUrl } from '../../services/portfolioApi'
 import { field } from '../../utils/data'
+import { withBasePath } from '../../utils/routes'
 import CVFilters from './CVFilters'
 import CVColorPalette from './CVColorPalette'
 import cvColorThemes from './cvColorThemes'
@@ -20,7 +21,7 @@ function CVError({ message, onRetry }) {
       <h1>CV could not be loaded.</h1>
       <p>{message}</p>
       <button type="button" onClick={onRetry}>Try again</button>
-      <a href="/">Back to portfolio</a>
+      <a href={withBasePath('/')}>Back to portfolio</a>
     </main>
   )
 }
@@ -86,7 +87,7 @@ export default function CVPage() {
       <main className="cv-state">
         <span className="cv-state-kicker">CV / UNAVAILABLE</span>
         <h1>The CV feature is currently disabled.</h1>
-        <a href="/">Back to portfolio</a>
+        <a href={withBasePath('/')}>Back to portfolio</a>
       </main>
     )
   }
