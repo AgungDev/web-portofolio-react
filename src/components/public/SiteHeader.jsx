@@ -1,0 +1,41 @@
+import { useState } from 'react'
+import Icon from '../Icon'
+
+const sections = [
+  ['work', 'Karya'],
+  ['about', 'Tentang'],
+  ['experience', 'Pengalaman'],
+]
+
+export default function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
+
+  return (
+    <header className="site-header container">
+      <a className="wordmark" href="#home" aria-label="Kembali ke beranda" onClick={closeMenu}>
+        <span className="wordmark-mark">A<span>.</span></span>
+        <span className="wordmark-label">PORTOFOLIO<span>_</span></span>
+      </a>
+      <button
+        className="menu-toggle"
+        type="button"
+        aria-label={menuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        <Icon name={menuOpen ? 'close' : 'menu'} />
+      </button>
+      <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Navigasi utama">
+        {sections.map(([id, label], index) => (
+          <a key={id} href={`#${id}`} onClick={closeMenu}>
+            <span className="nav-index">0{index + 1}</span> {label}
+          </a>
+        ))}
+        <a className="nav-contact" href="#contact" onClick={closeMenu}>
+          Kontak <Icon name="arrow" size={15} />
+        </a>
+      </nav>
+    </header>
+  )
+}

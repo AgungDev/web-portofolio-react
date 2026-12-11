@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import Icon from '../Icon'
+import SectionHeading from './SectionHeading'
+import { resolveMediaUrl } from '../../services/portfolioApi'
+import { field } from '../../utils/data'
+
+function plainDescription(markdown) {
+  return String(markdown)
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/```[^\n]*\n?/g, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+\.\s+)/gm, '')
+    .replace(/[*_~]{1,3}/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function ProjectCard({ project, index, onDetails }) {
+  const title = field(project, 'title', 'Proyek tanpa judul')
+  const thumbnail = resolveMediaUrl(field(project, 'thumbnail'))
+  const technologies = field(project, 'technologies', [])
+
+  return (
+    <article className={`project-card project-card-${index % 2}`}>
+      <div className="project-visual">
+        {thumbnail ? <img src={thumbnail} alt="" loading="lazy" /> : (
+          <div className={`project-art project-art-${index % 3}`}>
+            <span className="project-art-grid" />
+            <span className="project-art-mark">{String(index + 1).padStart(2, '0')}</span>
+            <Icon name="terminal" size={30} />
+            <span className="project-art-caption">DIGITAL / {field(project, 'status', 'PROJECT')}</span>
+          </div>
+        )}
+        {field(project, 'featured') && <span className="featured-label">FEATURED</span>}
+      </div>
+      <div className="project-details">
+        <div className="project-title-row">
+          <div>
+            <span className="project-number">PROJECT — {String(index + 1).padStart(2, '0')}</span>
+            <h3>{title}</h3>
+          </div>
+          {field(project, 'demo') && (
+            <a className="project-link" href={field(project, 'demo')} target="_blank" rel="noreferrer" aria-label={`Buka ${title}`}>
+              <Icon name="arrow" />
+            </a>
+          )}
+        </div>
+        <p className="project-summary">{plainDescription(field(project, 'description', 'Sebuah eksplorasi produk digital yang dirancang dengan fokus pada pengalaman pengguna.'))}</p>
+        <div className="tag-list">
+          {technologies.slice(0, 4).map((technology) => <span key={technology}>{technology}</span>)}
+        </div>
+        <button className="project-detail-button" type="button" onClick={() => onDetails(project)}>
+          Lihat detail proyek <Icon name="arrow" size={13} />
+        </button>
+      </div>
+    </article>
+  )
+}
+
+export default function ProjectsSection({ projects }) {
+  const [selectedProject, setSelectedProject] = useState(null)
+  const visibleProjects = projects.filter((project) => field(project, 'published', true))
+
+  function showProject(project) {
+    setSelectedProject(project)
+  }
+
+  useEffect(() => {
+    if (!selectedProject) return undefined
+
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setSelectedProject(null)
+    }
+
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [selectedProject])
+
+  return (
+    <section className="work-section section-wrap container" id="work">
+      <SectionHeading
+        index="01"
+        label="SELECTED WORK"
+        title={<>Yang telah<br /><span>diciptakan.</span></>}
+        description="Eksplorasi ide menjadi produk digital yang bermanfaat. Setiap proyek dimulai dengan pertanyaan yang tepat."
+      />
+      <div className="project-grid row g-4">
+        {visibleProjects.map((project, index) => (
+          <div className="project-column col-12 col-md-6" key={field(project, 'id', field(project, 'slug', field(project, 'title', index)))}>
+            <ProjectCard project={project} index={index} onDetails={showProject} />
+          </div>
+        ))}
+        {visibleProjects.length === 0 && (
+          <div className="col-12">
+            <div className="empty-projects">
+              <span className="empty-icon"><Icon name="terminal" size={22} /></span>
+              <div><strong>Ruang untuk karya berikutnya.</strong><p>Proyek yang dipublikasikan akan tampil di sini setelah tersedia dari backend.</p></div>
+              <span className="empty-code">WAITING_FOR_DATA</span>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="section-end"><span>END OF SELECTED WORK</span><span>↘</span></div>
+      {selectedProject && (
+        <div className="project-modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSelectedProject(null)
+        }}>
+          <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+            <div className="project-modal-heading">
+              <div>
+                <span className="project-number">{`PROJECT DETAILS / ${String(visibleProjects.indexOf(selectedProject) + 1).padStart(2, '0')}`}</span>
+                <h2 id="project-modal-title">{field(selectedProject, 'title', 'Proyek tanpa judul')}</h2>
+              </div>
+              <button type="button" className="project-modal-close" onClick={() => setSelectedProject(null)} aria-label="Tutup detail proyek">×</button>
+            </div>
+            <div className="project-modal-description project-markdown">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  a: ({ href, children, title }) => <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>,
+                }}
+              >
+                {field(selectedProject, 'description', 'Belum ada deskripsi untuk proyek ini.')}
+              </ReactMarkdown>
+            </div>
+            {field(selectedProject, 'technologies', []).length > 0 && (
+              <div className="tag-list project-modal-tags">
+                {field(selectedProject, 'technologies', []).map((technology) => <span key={technology}>{technology}</span>)}
+              </div>
+            )}
+            <div className="project-modal-links">
+              {field(selectedProject, 'repository') && <a className="project-modal-link" href={field(selectedProject, 'repository')} target="_blank" rel="noreferrer"><Icon name="github" size={15} /> Repository <Icon name="arrow" size={13} /></a>}
+              {field(selectedProject, 'demo') && <a className="project-modal-link" href={field(selectedProject, 'demo')} target="_blank" rel="noreferrer"><Icon name="link" size={15} /> Buka demo <Icon name="arrow" size={13} /></a>}
+              {field(selectedProject, 'privacyPolicyID') && (
+                <a
+                  className="project-modal-link"
+                  href={`/${encodeURIComponent(field(selectedProject, 'slug'))}/${Number(field(selectedProject, 'privacyPolicyVersion')) || 1}/privacy-policy`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Icon name="shield" size={15} /> Privacy Policy <Icon name="arrow" size={13} />
+                </a>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+    </section>
+  )
+}
